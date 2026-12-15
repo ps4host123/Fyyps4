@@ -4,117 +4,174 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#080b13">
-  <title>FyPS4</title>
+  <title>FyPS4 • GOLDHEN</title>
   <style>
     * { box-sizing: border-box; }
     html, body { min-height: 100%; margin: 0; }
     body {
       color: #f4f5f7;
-      background: #0b0714 url("assets/batman-bg.jpg") center center / cover fixed no-repeat;
+      background: #070b16 url("assets/batman-bg.jpg") center center / cover fixed no-repeat;
       font-family: Arial, Tahoma, sans-serif;
-      min-height: 100vh;
       overflow-x: hidden;
-    }
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background: linear-gradient(180deg, rgba(12, 8, 22, 0.25), rgba(8, 5, 15, 0.72));
-      z-index: 0;
-    }
-
-    .status-hud {
-      position: fixed;
-      left: 50%;
-      bottom: 36px;
-      transform: translateX(-50%);
-      z-index: 2;
-      width: min(560px, 92vw);
-      padding: 16px 22px;
-      border-radius: 14px;
-      background: rgba(16, 12, 26, 0.84);
-      border: 1px solid rgba(210, 145, 255, 0.45);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(6px);
-      text-align: center;
-    }
-    .hud-brand {
-      font-size: 13px;
-      letter-spacing: 2px;
-      color: #d8a8ff;
-      margin-bottom: 6px;
-      font-weight: 700;
-    }
-    #activation-status {
-      margin: 0;
-      font-size: 22px;
-      font-weight: 700;
-      color: #ffd36b;
-      transition: color 0.25s ease;
-    }
-    #activation-status.is-done { color: #62e6a5; }
-    #activation-status.is-error { color: #ff8585; }
-
-    .hud-divider {
-      height: 1px;
-      background: rgba(255, 255, 255, 0.16);
-      margin: 12px 0;
-    }
-    .cache-sub {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      font-size: 15px;
-      color: #e5e7eb;
-      line-height: 1.6;
-    }
-    #cache-number {
-      font-family: Arial, sans-serif;
-      font-weight: 700;
-      font-size: 16px;
-      color: #d8a8ff;
-      direction: ltr;
-    }
-    .cache-mini-track {
-      height: 6px;
-      margin-top: 8px;
-      border-radius: 99px;
-      overflow: hidden;
-      background: rgba(255, 255, 255, 0.14);
-    }
-    #cache-mini-bar {
-      display: block;
-      width: 0%;
-      height: 100%;
-      background: linear-gradient(90deg, #b56cff, #ffd36b);
-      transition: width 0.2s ease;
     }
 
     #bats-cache-screen {
-      position: fixed; inset: 0; z-index: 99999;
-      display: flex; align-items: center; justify-content: center;
-      padding: 16px; background: #fff; color: #111;
-      transition: opacity .35s ease, visibility .35s ease;
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: transparent;
     }
-    #bats-cache-screen.bats-cache-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
     .bats-cache-card {
-      width: min(560px, 95vw); overflow: hidden; text-align: center;
-      border: 1px solid #d4d8df; border-radius: 16px; background: #fff;
-      box-shadow: 0 12px 36px rgba(0,0,0,.22);
+      width: min(560px, 92vw);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, .18);
+      border-radius: 10px;
+      background: rgba(22, 24, 29, .88);
+      backdrop-filter: blur(5px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, .65);
     }
-    .bats-cache-gif { display: block; width: 100%; max-height: 50vh; object-fit: contain; background: #eef7fa; }
-    .bats-cache-info { padding: 14px 16px 16px; font: 15px/1.8 Arial, Tahoma, sans-serif; }
-    .bats-cache-info strong { display: block; font-size: 18px; }
-    .bats-cache-track { height: 7px; margin-top: 10px; border-radius: 8px; overflow: hidden; background: #e7e9ed; }
-    .bats-cache-track span { display: block; width: 0; height: 100%; background: #111; transition: width .2s ease; }
-    #bats-cache-percent { margin-top: 5px; color: #555; font: 12px Arial, sans-serif; direction: ltr; }
+
+    .bats-card-header {
+      padding: 16px 18px 8px;
+      text-align: center;
+    }
+    .bats-card-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: .5px;
+    }
+    .bats-card-subtitle {
+      margin-top: 4px;
+      font-size: 14px;
+      color: #f5c84b;
+      font-weight: 700;
+    }
+
+    .bats-sys-inline {
+      margin: 8px 18px 0;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, .35);
+      border: 1px solid rgba(255, 255, 255, .08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #e5e7eb;
+    }
+    .bats-sys-val {
+      direction: ltr;
+      font-weight: 700;
+      color: #f5c84b;
+    }
+
+    .bats-cache-info {
+      padding: 10px 18px 16px;
+      font-size: 13.5px;
+      line-height: 1.75;
+    }
+    .bats-log-box {
+      margin-top: 6px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: rgba(12, 14, 18, .72);
+      border: 1px solid rgba(255, 255, 255, .08);
+      text-align: right;
+      color: #e5e7eb;
+    }
+    .bats-log-line {
+      margin: 2px 0;
+      font-size: 13px;
+    }
+    .bats-log-error {
+      color: #ff8585;
+      font-weight: 700;
+    }
+    .bats-log-ok {
+      color: #62e6a5;
+      font-weight: 700;
+    }
+
+    .bats-cache-track {
+      height: 5px;
+      margin-top: 12px;
+      border-radius: 6px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, .16);
+    }
+    .bats-cache-track span {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: #e5e7eb;
+      transition: width .18s ease;
+    }
+    .bats-cache-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 12px;
+      color: #d1d5db;
+      direction: ltr;
+    }
+
+    #bats-failure-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(0, 0, 0, .82);
+    }
+    #bats-failure-screen.bats-failure-visible { display: flex; }
+
+    #payload-choice {
+      display: none;
+      margin: 12px 18px 4px;
+      padding: 10px 12px;
+      border: 1px solid rgba(255, 255, 255, .16);
+      border-radius: 8px;
+      background: rgba(12, 14, 18, .85);
+    }
+    #payload-choice.visible { display: block; }
+    #payload-choice p { margin: 0 0 8px; font-size: 13px; }
+    .payload-options { display: flex; gap: 8px; }
+    .payload-options button {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid #e8bd43;
+      border-radius: 7px;
+      color: #10131a;
+      background: linear-gradient(180deg, #ffdc73, #d5a82e);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #payload-choice-status {
+      margin-top: 6px;
+      min-height: 16px;
+      color: #c9d4e8;
+      font-size: 11.5px;
+    }
   </style>
 
   <script>
-    window.selectedPayloadFile = 'src/ps4/payload.bin';
-    try { localStorage.setItem('bats-selected-payload', 'goldhen'); } catch (_) {}
+    try {
+      const savedPayload = localStorage.getItem('bats-selected-payload');
+      if (savedPayload === 'goldhen' || savedPayload === 'nexhen') {
+        window.selectedPayloadFile = savedPayload === 'nexhen' ? 'src/ps4/nexhen.bin' : 'src/ps4/payload.bin';
+      }
+    } catch (_) {}
   </script>
   <script src="src/main.js" defer></script>
 </head>
@@ -122,107 +179,64 @@
 
   <div id="bats-cache-screen" role="status" aria-live="polite">
     <div class="bats-cache-card">
-      <img class="bats-cache-gif" src="assets/cache-loading.gif" alt="FyPS4 loading">
+      <div class="bats-card-header">
+        <div class="bats-card-title">FyPS4 • GOLDHEN</div>
+        <div id="bats-cache-message" class="bats-card-subtitle">جارٍ تحميل الكاش والتفعيل…</div>
+      </div>
+
+      <div class="bats-sys-inline">
+        <span>النظام المكتشف:</span>
+        <span id="bats-inline-system" class="bats-sys-val">جارٍ الكشف…</span>
+      </div>
+
       <div class="bats-cache-info">
-        <strong>FyPS4 — جاري تحميل الكاش</strong>
-        <span id="bats-cache-message">يتم تجهيز الكاش وتفعيل GoldHEN تلقائيًا…</span>
+        <div class="bats-log-box" id="bats-cache-logs">
+          <div class="bats-log-line">تهيئة بيئة FyPS4…</div>
+          <div class="bats-log-line" id="bats-step-status">جاري تحميل الكاش والتفعيل…</div>
+        </div>
         <div class="bats-cache-track"><span id="bats-cache-bar"></span></div>
-        <div id="bats-cache-percent">0%</div>
+        <div class="bats-cache-meta">
+          <span id="bats-cache-count">0/0</span>
+          <span id="bats-cache-percent">0%</span>
+        </div>
+      </div>
+
+      <div id="payload-choice" aria-live="polite">
+        <p>تم تفعيل الجلبريك. اختر الحمولة للتفعيل القادم:</p>
+        <div class="payload-options">
+          <button type="button" id="choose-goldhen">GoldHEN</button>
+          <button type="button" id="choose-nexhen">NexHEN</button>
+        </div>
+        <div id="payload-choice-status">سيُحفظ اختيارك لاستخدامه في تشغيل الهوست القادم.</div>
       </div>
     </div>
   </div>
 
-  <div class="status-hud" aria-live="polite">
-    <div class="hud-brand">FyPS4 • GOLDHEN</div>
-    <p id="activation-status">جارٍ التفعيل...</p>
-    <div class="hud-divider"></div>
-    <div class="cache-sub">
-      <span id="cache-number">0%</span>
-      <span id="cache-wait-text">جهازي تحميل الكاش التفعيل يرجا الانتضار</span>
-    </div>
-    <div class="cache-mini-track"><span id="cache-mini-bar"></span></div>
-  </div>
+  <div id="bats-failure-screen" role="alert" aria-live="assertive"></div>
 
   <script>
-    function setActivationStatus(text, state) {
-      const el = document.getElementById('activation-status');
-      if (!el) return;
-      el.textContent = text;
-      el.classList.remove('is-done', 'is-error');
-      if (state === 'done') el.classList.add('is-done');
-      if (state === 'error') el.classList.add('is-error');
-    }
+    (function showFirmwareInfo() {
+      const ua = navigator.userAgent || '';
+      const inlineSysEl = document.getElementById('bats-inline-system');
+      if (!inlineSysEl) return;
 
-    function setCacheProgressUI(value) {
-      const clamped = Math.max(0, Math.min(100, Number(value) || 0));
-      const numEl = document.getElementById('cache-number');
-      const miniBar = document.getElementById('cache-mini-bar');
-      if (numEl) numEl.textContent = clamped + '%';
-      if (miniBar) miniBar.style.width = clamped + '%';
-    }
-
-    setActivationStatus('جارٍ التفعيل...', 'loading');
-
-    window.showJailbreakSuccess = function () {
-      setActivationStatus('تم التفعيل', 'done');
-      setCacheProgressUI(100);
-    };
-
-    window.showExploitFailure = function () {
-      setActivationStatus('فشل التفعيل — أعد المحاولة', 'error');
-    };
-
-    (() => {
-      const screen = document.getElementById('bats-cache-screen');
-      const message = document.getElementById('bats-cache-message');
-      const bar = document.getElementById('bats-cache-bar');
-      const percent = document.getElementById('bats-cache-percent');
-      let finished = false;
-
-      function closeScreen(text) {
-        if (finished) return;
-        finished = true;
-        if (text) message.textContent = text;
-        setTimeout(() => screen.classList.add('bats-cache-hidden'), 500);
-      }
-
-      function updateProgress(done, total, failed) {
-        const value = Math.round((done / Math.max(total, 1)) * 100);
-        bar.style.width = value + '%';
-        percent.textContent = value + '%';
-        setCacheProgressUI(value);
-        message.textContent = failed ? 'تعذر حفظ بعض الملفات…' : 'جارٍ حفظ الكاش…';
-      }
-
-      if (!('serviceWorker' in navigator)) {
-        closeScreen('المتصفح لا يدعم الكاش.');
+      const psMatch = /PlayStation\s+(\d+)[/ ](\d+)\.(\d+)/i.exec(ua);
+      if (psMatch) {
+        const consoleNumber = Number.parseInt(psMatch[1], 10);
+        const major = Number.parseInt(psMatch[2], 10);
+        const minor = Number.parseInt(psMatch[3], 16);
+        const consoleName = 'PlayStation ' + consoleNumber;
+        if (Number.isFinite(major) && Number.isFinite(minor)) {
+          inlineSysEl.textContent = consoleName + ' - FW ' + major + '.' + minor.toString(16).padStart(2, '0');
+        } else {
+          inlineSysEl.textContent = consoleName;
+        }
         return;
       }
 
-      navigator.serviceWorker.addEventListener('message', (event) => {
-        const data = event.data || {};
-        if (data.type === 'BATS_CACHE_PROGRESS') updateProgress(data.completed, data.total, data.failed);
-        else if (data.type === 'BATS_CACHE_COMPLETE') {
-          updateProgress(data.completed, data.total, data.failed);
-          closeScreen('اكتمل الكاش.');
-        } else if (data.type === 'BATS_CACHE_ACTIVATED' && navigator.serviceWorker.controller && !finished) {
-          setCacheProgressUI(100);
-          closeScreen('الكاش جاهز.');
-        }
-      });
-
-      navigator.serviceWorker.register('./sw.js')
-        .then(async (registration) => {
-          await navigator.serviceWorker.ready;
-          if (navigator.serviceWorker.controller && !registration.installing && !registration.waiting && !finished) {
-            bar.style.width = '100%';
-            percent.textContent = '100%';
-            setCacheProgressUI(100);
-            closeScreen('الكاش جاهز.');
-          }
-        })
-        .catch(() => closeScreen('تعذر تشغيل الكاش.'));
-    })();
-  </script>
-</body>
-</html>
+      if (/PlayStation/i.test(ua)) {
+        inlineSysEl.textContent = 'PlayStation';
+      } else if (/Windows/i.test(ua)) {
+        inlineSysEl.textContent = 'Windows / Browser';
+      } else if (/Android/i.test(ua)) {
+        inlineSysEl.textContent = 'Android / Browser';
