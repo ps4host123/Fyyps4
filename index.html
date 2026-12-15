@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080b13">
+  <title>FyPS4</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; margin: 0; }
+    body {
+      color: #f4f5f7;
+      background: #0b0714 url("assets/batman-bg.jpg") center center / cover fixed no-repeat;
+      font-family: Arial, Tahoma, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(12, 8, 22, 0.25), rgba(8, 5, 15, 0.72));
+      z-index: 0;
+    }
+
+    .status-hud {
+      position: fixed;
+      left: 50%;
+      bottom: 36px;
+      transform: translateX(-50%);
+      z-index: 2;
+      width: min(560px, 92vw);
+      padding: 16px 22px;
+      border-radius: 14px;
+      background: rgba(16, 12, 26, 0.84);
+      border: 1px solid rgba(210, 145, 255, 0.45);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(6px);
+      text-align: center;
+    }
+    .hud-brand {
+      font-size: 13px;
+      letter-spacing: 2px;
+      color: #d8a8ff;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    #activation-status {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      color: #ffd36b;
+      transition: color 0.25s ease;
+    }
+    #activation-status.is-done { color: #62e6a5; }
+    #activation-status.is-error { color: #ff8585; }
+
+    .hud-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.16);
+      margin: 12px 0;
+    }
+    .cache-sub {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 15px;
+      color: #e5e7eb;
+      line-height: 1.6;
+    }
+    #cache-number {
+      font-family: Arial, sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      color: #d8a8ff;
+      direction: ltr;
+    }
+    .cache-mini-track {
+      height: 6px;
+      margin-top: 8px;
+      border-radius: 99px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    #cache-mini-bar {
+      display: block;
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #b56cff, #ffd36b);
+      transition: width 0.2s ease;
+    }
+
+    #bats-cache-screen {
+      position: fixed; inset: 0; z-index: 99999;
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; background: #fff; color: #111;
+      transition: opacity .35s ease, visibility .35s ease;
+    }
+    #bats-cache-screen.bats-cache-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .bats-cache-card {
+      width: min(560px, 95vw); overflow: hidden; text-align: center;
+      border: 1px solid #d4d8df; border-radius: 16px; background: #fff;
+      box-shadow: 0 12px 36px rgba(0,0,0,.22);
+    }
+    .bats-cache-gif { display: block; width: 100%; max-height: 50vh; object-fit: contain; background: #eef7fa; }
+    .bats-cache-info { padding: 14px 16px 16px; font: 15px/1.8 Arial, Tahoma, sans-serif; }
+    .bats-cache-info strong { display: block; font-size: 18px; }
+    .bats-cache-track { height: 7px; margin-top: 10px; border-radius: 8px; overflow: hidden; background: #e7e9ed; }
+    .bats-cache-track span { display: block; width: 0; height: 100%; background: #111; transition: width .2s ease; }
+    #bats-cache-percent { margin-top: 5px; color: #555; font: 12px Arial, sans-serif; direction: ltr; }
+  </style>
+
+  <script>
+    window.selectedPayloadFile = 'src/ps4/payload.bin';
+    try { localStorage.setItem('bats-selected-payload', 'goldhen'); } catch (_) {}
+  </script>
+  <script src="src/main.js" defer></script>
+</head>
+<body>
+
+  <div id="bats-cache-screen" role="status" aria-live="polite">
+    <div class="bats-cache-card">
+      <img class="bats-cache-gif" src="assets/cache-loading.gif" alt="FyPS4 loading">
+      <div class="bats-cache-info">
+        <strong>FyPS4 — جاري تحميل الكاش</strong>
+        <span id="bats-cache-message">يتم تجهيز الكاش وتفعيل GoldHEN تلقائيًا…</span>
+        <div class="bats-cache-track"><span id="bats-cache-bar"></span></div>
+        <div id="bats-cache-percent">0%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="status-hud" aria-live="polite">
+    <div class="hud-brand">FyPS4 • GOLDHEN</div>
+    <p id="activation-status">جارٍ التفعيل...</p>
+    <div class="hud-divider"></div>
+    <div class="cache-sub">
+      <span id="cache-number">0%</span>
+      <span id="cache-wait-text">جهازي تحميل الكاش التفعيل يرجا الانتضار</span>
+    </div>
+    <div class="cache-mini-track"><span id="cache-mini-bar"></span></div>
+  </div>
+
+  <script>
+    function setActivationStatus(text, state) {
+      const el = document.getElementById('activation-status');
+      if (!el) return;
+      el.textContent = text;
+      el.classList.remove('is-done', 'is-error');
+      if (state === 'done') el.classList.add('is-done');
+      if (state === 'error') el.classList.add('is-error');
+    }
+
+    function setCacheProgressUI(value) {
+      const clamped = Math.max(0, Math.min(100, Number(value) || 0));
+      const numEl = document.getElementById('cache-number');
+      const miniBar = document.getElementById('cache-mini-bar');
+      if (numEl) numEl.textContent = clamped + '%';
+      if (miniBar) miniBar.style.width = clamped + '%';
+    }
+
+    setActivationStatus('جارٍ التفعيل...', 'loading');
+
+    window.showJailbreakSuccess = function () {
+      setActivationStatus('تم التفعيل', 'done');
+      setCacheProgressUI(100);
+    };
+
+    window.showExploitFailure = function () {
+      setActivationStatus('فشل التفعيل — أعد المحاولة', 'error');
+    };
+
+    (() => {
+      const screen = document.getElementById('bats-cache-screen');
+      const message = document.getElementById('bats-cache-message');
+      const bar = document.getElementById('bats-cache-bar');
+      const percent = document.getElementById('bats-cache-percent');
+      let finished = false;
+
+      function closeScreen(text) {
+        if (finished) return;
+        finished = true;
+        if (text) message.textContent = text;
+        setTimeout(() => screen.classList.add('bats-cache-hidden'), 500);
+      }
+
+      function updateProgress(done, total, failed) {
+        const value = Math.round((done / Math.max(total, 1)) * 100);
+        bar.style.width = value + '%';
+        percent.textContent = value + '%';
+        setCacheProgressUI(value);
+        message.textContent = failed ? 'تعذر حفظ بعض الملفات…' : 'جارٍ حفظ الكاش…';
+      }
+
+      if (!('serviceWorker' in navigator)) {
+        closeScreen('المتصفح لا يدعم الكاش.');
+        return;
+      }
+
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        const data = event.data || {};
+        if (data.type === 'BATS_CACHE_PROGRESS') updateProgress(data.completed, data.total, data.failed);
+        else if (data.type === 'BATS_CACHE_COMPLETE') {
+          updateProgress(data.completed, data.total, data.failed);
+          closeScreen('اكتمل الكاش.');
+        } else if (data.type === 'BATS_CACHE_ACTIVATED' && navigator.serviceWorker.controller && !finished) {
+          setCacheProgressUI(100);
+          closeScreen('الكاش جاهز.');
+        }
+      });
+
+      navigator.serviceWorker.register('./sw.js')
+        .then(async (registration) => {
+          await navigator.serviceWorker.ready;
+          if (navigator.serviceWorker.controller && !registration.installing && !registration.waiting && !finished) {
+            bar.style.width = '100%';
+            percent.textContent = '100%';
+            setCacheProgressUI(100);
+            closeScreen('الكاش جاهز.');
+          }
+        })
+        .catch(() => closeScreen('تعذر تشغيل الكاش.'));
+    })();
+  </script>
+</body>
+</html>
